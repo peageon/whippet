@@ -1,0 +1,4 @@
+interface:
+  display_name: "Never Again"
+  short_description: "Turn repeated mistakes into automated project checks"
+  default_prompt: "Use $never-again to fix the reported issue and verify a safeguard. Report similar occurrences and ask for my approval before fixing them."
