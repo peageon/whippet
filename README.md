@@ -1,4 +1,4 @@
-# Agentic
+# Whippet
 
 A collection of skills for coding agents. Each skill lives in its own folder under [`skills/`](skills/).
 
@@ -13,7 +13,7 @@ The agent checks what the project already catches, adds the smallest missing saf
 Run this in your project with the [Skills CLI](https://github.com/vercel-labs/skills).
 
 ```sh
-npx skills add peageon/agentic --skill never-again
+npx skills add peageon/whippet --skill never-again
 ```
 
 ### Try it in Codex
