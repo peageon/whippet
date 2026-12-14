@@ -22,20 +22,22 @@ Verify existing safeguards first. Implement the smallest durable change needed t
 
 ## Choose the point of enforcement
 
-Prefer strengthening an existing safeguard. Choose the narrowest mechanism that distinguishes the bad case from the valid one.
+If existing checks leave a gap, consider these options in order. Choose the first that reliably separates the reported failure from the valid case and fits the approved scope. Prefer strengthening an existing safeguard. Skip options that require unrelated refactoring or changes to unapproved callers.
 
-| Failure | Useful safeguard |
-| --- | --- |
-| The default invites misuse | Correct the shared component, API, token, or type and cover its default behavior |
-| A specific construct violates a project boundary | Targeted lint or structural rule with an actionable diagnostic |
-| A sequence, transformation, or missing state produces a wrong result | Regression test at the lowest level that exercises the real failure |
-| Actual rendering, scrolling, focus, or viewport size matters | Browser assertion using representative content and the failing interaction or dimensions |
+1. **Architecture and APIs.** Remove the opportunity for error. Give duplicated state one owner, make the safe behavior the default, or remove an unsafe path.
+2. **Types.** Express the constraint so the compiler rejects invalid states or calls while accepting valid ones.
+3. **Lint or CI checks.** When a specific pattern identifies the mistake, flag it with a diagnostic that explains how to fix it.
+4. **Regression tests.** When correctness depends on runtime behavior, test the smallest real path that exposes the failure. Use a browser with representative content and viewport dimensions for layout or interaction bugs.
+5. **Documentation.** Reserve written guidance for judgment calls that automation cannot settle. Treat any remaining gap as unverified.
 
-For example, check whether scrolling long content requires switching between the document and a second panel. Preserve independent scrolling in a dialog. A class-name check alone cannot establish browser geometry.
+For example, a class-name check cannot tell whether reading a long page requires switching between two scroll areas. Exercise scrolling in the browser and verify that a dialog can still scroll independently.
 
 ## Prove and integrate
 
-1. Run the actual safeguard through the project's enforcement path and confirm it fails for the reported reason. For an already-fixed bug, work in an isolated copy with the safeguard in place. Restore the earlier implementation there or reintroduce the defect in the real code path. A fixture must exercise the actual code or rule. A test-only replica, simulated failure, or setup error cannot prove detection.
+1. Reproduce the reported mistake through the project's enforcement path and verify the exact failure. For an already-fixed bug, use an isolated copy.
+   - If an API or type prevents the mistake, try the original misuse against the new interface and confirm it rejects that misuse for the intended reason.
+   - For lint rules and tests, run the check against the offending code. If already fixed, restore the earlier implementation or reintroduce the defect in the real code path while keeping the check in place. For a changed default, exercise the real caller.
+   - A fixture must exercise the actual code or rule. A test-only replica, simulated failure, or setup error cannot prove detection.
 2. Fix the reported failure and any explicitly approved, confirmed additional cases. Preserve existing fixes. If an existing safeguard already detects the reported failure through normal verification, report the evidence and skip redundant changes. If it only works in isolation, investigate how the project discovers and runs it before adding another check.
 3. Run the same safeguard unchanged on the corrected case and the valid neighbor. Include the neighbor as an automated assertion when it distinguishes a targeted fix from an overbroad one. Reproduce the user interaction when relevant. Never refresh an approved baseline just to pass.
 4. Ensure the guard runs through the project's normal test, lint, type-check, or verification command. Verify discovery and failure propagation. Run applicable project checks. Avoid new dependencies or infrastructure when existing tools suffice.
